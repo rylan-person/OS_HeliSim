@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Reflection;
+using HeliSim.FrontEnd;
 using NUnit.Framework;
 using Oyedoyin.Common;
 using Oyedoyin.RotaryWing;
@@ -117,6 +118,20 @@ public sealed class FlightAssistanceTests
         AssertTrims(10, -10, 9, -9, 18, -9);
         Assert.That(computer.m_mode, Is.EqualTo(Computer.Mode.Manual));
         Assert.That(trim._autoTrim, Is.False);
+    }
+
+    [Test]
+    public void DefaultPilotSessionAppliesManualOnceAndPreservesTrimLimits()
+    {
+        Assert.That(menu.TrySetAssistancePreset(2), Is.True);
+        var setup = root.AddComponent<MenuGameplaySetup>();
+        setup.Initialize(new MenuSessionOptions());
+        Invoke(setup, "Update");
+        Assert.That(computer.m_mode, Is.EqualTo(Computer.Mode.Manual));
+        Assert.That(controller.m_torqueMode, Is.EqualTo(RotaryController.TorqueMode.Corrected));
+        Assert.That(trim._autoTrim, Is.False);
+        AssertTrims(10, -10, 9, -9, 18, -9);
+        Assert.That(setup.enabled, Is.False);
     }
 
     [TestCase(0)]

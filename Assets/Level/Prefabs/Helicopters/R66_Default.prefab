@@ -23426,12 +23426,12 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 256
-  Ixx: 2241
-  Iyy: 4644
-  Izz: 5479
+  Ixx: 1300
+  Iyy: 2000
+  Izz: 1700
   baseInertiaTensor: {x: 0, y: 0, z: 0}
   inertiaTensor: {x: 0, y: 0, z: 0}
-  maxAngularSpeed: 100
+  maxAngularSpeed: 180
   rotationDrag: 2
   emptyWeight: 0
   munitionLoad: 0

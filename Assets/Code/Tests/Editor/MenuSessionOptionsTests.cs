@@ -182,7 +182,7 @@ public sealed class MenuSessionOptionsTests
         Assert.That(loaded.Mode, Is.EqualTo(MenuLaunchMode.Solo));
         Assert.That(loaded.Role, Is.EqualTo(ClientRole.Player));
         Assert.That(loaded.Port, Is.EqualTo(7777));
-        Assert.That(loaded.AssistancePreset, Is.EqualTo(-1));
+        Assert.That(loaded.AssistancePreset, Is.EqualTo(1));
         Assert.That(loaded.RecordFlightData, Is.False);
         Assert.That(PlayerPrefs.GetString(MenuSessionOptionsStore.PreferenceKey), Is.EqualTo(saved));
     }
@@ -191,8 +191,36 @@ public sealed class MenuSessionOptionsTests
     public void AbsentPreferenceReturnsUsableDefaults()
     {
         MenuSessionOptions loaded = new MenuSessionOptionsStore().Load();
+        Assert.That(loaded.AssistancePreset, Is.EqualTo(1));
         Assert.That(loaded.TryValidate(path => true, out string error), Is.True, error);
         Assert.That(PlayerPrefs.HasKey(MenuSessionOptionsStore.PreferenceKey), Is.False);
+    }
+
+    [TestCase(-1, 1)]
+    [TestCase(0, 0)]
+    [TestCase(1, 1)]
+    [TestCase(2, 2)]
+    [TestCase(3, 3)]
+    [TestCase(4, 4)]
+    [TestCase(5, 5)]
+    public void LegacySessionOnlyMigratesAircraftDefaultToManual(int preset, int expected)
+    {
+        var options = new MenuSessionOptions { Mode = MenuLaunchMode.Host, Port = 8765, AssistancePreset = preset };
+        string legacy = "{\"Version\":1,\"Options\":" + JsonUtility.ToJson(options) + "}";
+        PlayerPrefs.SetString(MenuSessionOptionsStore.PreferenceKey, legacy);
+        var loaded = new MenuSessionOptionsStore().Load();
+        Assert.That(loaded.AssistancePreset, Is.EqualTo(expected));
+        Assert.That(loaded.Mode, Is.EqualTo(MenuLaunchMode.Host));
+        Assert.That(loaded.Port, Is.EqualTo(8765));
+        Assert.That(PlayerPrefs.GetString(MenuSessionOptionsStore.PreferenceKey), Is.EqualTo(legacy));
+    }
+
+    [Test]
+    public void ExplicitAircraftDefaultStillRoundTrips()
+    {
+        var store = new MenuSessionOptionsStore();
+        store.Save(new MenuSessionOptions { AssistancePreset = -1 });
+        Assert.That(store.Load().AssistancePreset, Is.EqualTo(-1));
     }
 
     [Test]

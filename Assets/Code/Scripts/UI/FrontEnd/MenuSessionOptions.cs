@@ -12,13 +12,15 @@ namespace HeliSim.FrontEnd
     [Serializable]
     public sealed class MenuSessionOptions
     {
+        public const int ManualPreset = 1;
+
         public MenuLaunchMode Mode = MenuLaunchMode.Solo;
         public ClientRole Role = ClientRole.Player;
         public string ScenePath = "Assets/Level/Scenes/Multiplayer.unity";
         public string Address = "127.0.0.1";
         public ushort Port = 7777;
         public bool RecordFlightData = false;
-        public int AssistancePreset = -1;
+        public int AssistancePreset = ManualPreset;
 
         public MenuSessionOptions Clone()
         {
